@@ -88,6 +88,51 @@
       margin-top: 4px;
     }
 
+    .submit-button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      background-color: #667eea;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 10px;
+      margin-top: 20px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .submit-button:hover {
+      background-color: #764ba2;
+    }
+
+    .confirmation-message {
+      background-color: #28a745;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+      font-size: 16px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    .invalid-message {
+      background-color: #dc3545;
+      color: white;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+      font-size: 16px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    .confirmation-message.show, .invalid-message.show {
+      display: block;
+    }
+
     @media (max-width: 600px) {
       .autocomplete-container {
         margin: 0 20px;
@@ -101,6 +146,9 @@
     <h2>🔍 Smart Autocomplete</h2>
     <input type="text" id="autocomplete-input" placeholder="Type a word..." oninput="getSuggestions()" />
     <div id="suggestions-container" class="suggestions"></div>
+    <button class="submit-button" onclick="submitInput()">Submit</button>
+    <div id="confirmation-message" class="confirmation-message">Your input has been accepted!</div>
+    <div id="invalid-message" class="invalid-message">Invalid word. Please choose a valid word from the list.</div>
   </div>
 
   <script>
@@ -160,6 +208,35 @@
     function selectSuggestion(word) {
       document.getElementById('autocomplete-input').value = word;
       document.getElementById('suggestions-container').innerHTML = '';
+    }
+
+    function submitInput() {
+      const inputValue = document.getElementById('autocomplete-input').value.trim();
+      const confirmationMessage = document.getElementById('confirmation-message');
+      const invalidMessage = document.getElementById('invalid-message');
+      
+      const isValidWord = suggestionsData.some(suggestion => suggestion.word === inputValue.toLowerCase());
+
+      if (inputValue && isValidWord) {
+        // Show confirmation message
+        confirmationMessage.textContent = `Your input "${inputValue}" has been accepted!`;
+        confirmationMessage.classList.add('show');
+        invalidMessage.classList.remove('show');
+
+        // Hide confirmation message after 3 seconds
+        setTimeout(() => {
+          confirmationMessage.classList.remove('show');
+        }, 3000);
+      } else {
+        // Show invalid word message
+        invalidMessage.classList.add('show');
+        confirmationMessage.classList.remove('show');
+
+        // Hide invalid message after 3 seconds
+        setTimeout(() => {
+          invalidMessage.classList.remove('show');
+        }, 3000);
+      }
     }
 
     function formatDate(timestamp) {
