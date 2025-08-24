@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stylish Autocomplete</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .autocomplete-container {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 30px;
+      width: 100%;
+      max-width: 500px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #ddd;
+    }
+
+    input[type="text"]:focus {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .suggestions {
+      margin-top: 10px;
+      list-style: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .suggestion {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      transition: 0.2s ease;
+    }
+
+    .suggestion:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+
+    .suggestion-details {
+      font-size: 12px;
+      color: #ddd;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .autocomplete-container {
+        margin: 0 20px;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="autocomplete-container">
+    <h2>🔍 Smart Autocomplete</h2>
+    <input type="text" id="autocomplete-input" placeholder="Type a word..." oninput="getSuggestions()" />
+    <div id="suggestions-container" class="suggestions"></div>
+  </div>
+
+  <script>
+    const suggestionsData = [
+      { word: "hello", frequency: 10, lastUsed: Date.now() - 1000 },
+      { word: "hell", frequency: 5, lastUsed: Date.now() - 2000 },
+      { word: "hey", frequency: 8, lastUsed: Date.now() - 1500 },
+      { word: "hi", frequency: 15, lastUsed: Date.now() - 500 },
+      { word: "help", frequency: 2, lastUsed: Date.now() - 10000 },
+      { word: "apple", frequency: 5, lastUsed: Date.now() - 1650 },
+      { word: "application", frequency: 3, lastUsed: Date.now() - 1645 },
+      { word: "apply", frequency: 4, lastUsed: Date.now() - 1652 },
+      { word: "banana", frequency: 2, lastUsed: Date.now() - 1640 },
+      { word: "band", frequency: 1, lastUsed: Date.now() - 1635 },
+      { word: "cat", frequency: 6, lastUsed: Date.now() - 1670 },
+      { word: "car", frequency: 3, lastUsed: Date.now() - 1658 },
+      { word: "console", frequency: 2, lastUsed: Date.now() - 1648 },
+      { word: "definitely", frequency: 1, lastUsed: Date.now() - 1630 }
+    ];
+
+    function getSuggestions() {
+      const query = document.getElementById('autocomplete-input').value.trim().toLowerCase();
+
+      const filteredSuggestions = suggestionsData
+        .filter(s => s.word.includes(query))
+        .sort((a, b) => {
+          const freqDiff = b.frequency - a.frequency;
+          const recencyDiff = b.lastUsed - a.lastUsed;
+          return freqDiff || recencyDiff;
+        });
+
+      displaySuggestions(filteredSuggestions.slice(0, 5));
+    }
+
+    function displaySuggestions(suggestions) {
+      const container = document.getElementById('suggestions-container');
+      container.innerHTML = '';
+
+      suggestions.forEach(suggestion => {
+        const div = document.createElement('div');
+        div.classList.add('suggestion');
+
+        const wordDiv = document.createElement('div');
+        wordDiv.textContent = suggestion.word;
+        div.appendChild(wordDiv);
+
+        const detailsDiv = document.createElement('div');
+        detailsDiv.classList.add('suggestion-details');
+        detailsDiv.textContent = `Frequency: ${suggestion.frequency} | Last Used: ${formatDate(suggestion.lastUsed)}`;
+        div.appendChild(detailsDiv);
+
+        div.onclick = () => selectSuggestion(suggestion.word);
+        container.appendChild(div);
+      });
+    }
+
+    function selectSuggestion(word) {
+      document.getElementById('autocomplete-input').value = word;
+      document.getElementById('suggestions-container').innerHTML = '';
+    }
+
+    function formatDate(timestamp) {
+      const date = new Date(timestamp);
+      return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes()
+        .toString()
+        .padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')} on ${date.toLocaleDateString()}`;
+    }
+  </script>
+</body>
+</html>
